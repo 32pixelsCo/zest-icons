@@ -424,7 +424,7 @@
   "zoom-out": { "keywords": ["magnify", "magnifying glass"] },
   "graduation-cap": { "keywords": ["hat", "graduate", "college", "school", "university", "academics", "graduation"] },
   "certificate": { "keywords": ["prize", "graduation", "graduate", "college", "school", "university", "academics", "verify"] },
-  "guage": { "packages": ["zest-free"] },
+  "gauge": { "packages": ["zest-free"] },
   "activity": { "keywords": ["feed"] },
   "rss": { "name": "RSS", "keywords": ["feed", "blog", "articles", "posts"], "packages": ["zest-social", "zest-free"] },
   "phone": { "packages": ["zest-social", "zest-free"] },
