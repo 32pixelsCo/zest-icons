@@ -178,13 +178,17 @@ function jsPipeline(package) {
       }
     }))
     .pipe(change(function(content) {
-      /<svg.*?>([.]*)<\/svg>/g.test(content)
-      var paths = content
-            .replace(/<svg.*?>/g, '')
-            .replace(/ fill="[^"]*"/g, '')
-            // .replace(/\n\s*/g, '')
-            .replace(/<\/svg>/g, '')
-            .trim()
+      var root = content.match(/<svg\b[^>]*>/)[0]
+      var paths = content.slice(root.length).replace(/<\/svg>$/, '').trim()
+      if (root.includes(' fill="none"')) {
+        // Keep stroke-only elements unfilled when their SVG wrapper is removed.
+        paths = paths.replace(/<[^/][^>]* stroke="[^"]*"[^>]*>/g, function(element) {
+          if (element.includes(' fill=')) { return element }
+          return element.replace(/\/?>$/, function(end) { return ' fill="none"' + end })
+        })
+      }
+      // Solid fills inherit the color supplied by the consumer.
+      paths = paths.replace(/ fill="(?!none")[^"]*"/g, '')
       var parts = this.fname.split("/")
       var categoryUid = parts[1]
       var uid = parts[2].replace(/\.svg$/, '')
