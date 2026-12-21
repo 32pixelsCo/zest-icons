@@ -26,6 +26,16 @@ ZestIcons.all.forEach(function(icon) {
   icon.next = next ? next.uid : null
 })
 
+Object.keys(aliases).forEach(function(uid) {
+  if (ZestIcons[uid]) {
+    Object.defineProperty(ZestIcons, aliases[uid], {
+      value: ZestIcons[uid],
+      writable: true,
+      configurable: true
+    })
+  }
+})
+
 ZestIcons.count = count
 
 if (typeof module !== 'undefined' && typeof module.exports !== 'undefined') {
