@@ -8,6 +8,7 @@ var rename = require("gulp-rename")
 var sort = require("gulp-sort")
 var filter = require("gulp-filter")
 var fs = require('fs')
+var path = require('path')
 var Transform = require('stream').Transform
 var regexpQuote = require('regexp-quote')
 var _ = require('lodash')
@@ -23,6 +24,19 @@ var config = {
   dist: 'dist',
   optimized: './optimized',
   aliases: { gauge: 'guage' },
+  // Icons that changed category also ship at their previous image path
+  previousCategories: {
+    sun: 'outdoors',
+    moon: 'outdoors',
+    'partly-cloudy': 'outdoors',
+    thunderstorm: 'outdoors',
+    rain: 'outdoors',
+    snowflake: 'outdoors',
+    umbrella: 'outdoors',
+    lightning: 'outdoors',
+    wind: 'outdoors',
+    spark: 'outdoors',
+  },
   packages: {
     'zest-social': {
       object: 'ZestSocial',
@@ -90,7 +104,7 @@ function packagePath(name, dir, glob) {
   return parts.join('/')
 }
 
-function withImageAliases() {
+function withCompatibilityCopies() {
   return new Transform({
     objectMode: true,
     transform: function(file, encoding, done) {
@@ -100,6 +114,12 @@ function withImageAliases() {
         var copy = file.clone()
         copy.stem = alias
         this.push(copy)
+      }
+      var previousCategory = config.previousCategories[file.stem]
+      if (typeof previousCategory === 'string') {
+        var previous = file.clone()
+        previous.path = path.join(file.base, previousCategory, file.basename)
+        this.push(previous)
       }
       done()
     }
@@ -335,7 +355,7 @@ function svgPipeline(package) {
   var globs = _.map(uids, function(uid) { return '**/' + uid + '.svg' })
   return gulp.src(config.optimized + '/' + config.glob)
     .pipe(filter(globs))
-    .pipe(withImageAliases())
+    .pipe(withCompatibilityCopies())
     .pipe(gulp.dest(packagePath(package.name, 'images')))
 }
 eachPackage(function(p) {
@@ -351,7 +371,7 @@ function pngs1xPipeline(package) {
   return gulp.src(config.src + '/' + config.glob)
     .pipe(filter(globs))
     .pipe(raster())
-    .pipe(withImageAliases())
+    .pipe(withCompatibilityCopies())
     .pipe(rename({extname: '.png'}))
     .pipe(gulp.dest(packagePath(package.name, 'images')))
 }
@@ -368,7 +388,7 @@ function pngs2xPipeline(package) {
   return gulp.src(config.src + '/' + config.glob)
     .pipe(filter(globs))
     .pipe(raster({scale: 2}))
-    .pipe(withImageAliases())
+    .pipe(withCompatibilityCopies())
     .pipe(rename({suffix: '@2x', extname: '.png'}))
     .pipe(gulp.dest(packagePath(package.name, 'images')))
 }
